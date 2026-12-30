@@ -11,12 +11,18 @@ public class Config {
 
     public static final ModConfigSpec.IntValue BASE_BACKOFF_TICKS;
     public static final ModConfigSpec.IntValue MAX_BACKOFF_TICKS;
+    public static final ModConfigSpec.IntValue FLUID_BASE_BACKOFF_TICKS;
+    public static final ModConfigSpec.IntValue FLUID_MAX_BACKOFF_TICKS;
     public static final ModConfigSpec.BooleanValue ENABLED;
+    public static final ModConfigSpec.BooleanValue FLUID_ENABLED;
     static final ModConfigSpec SPEC;
 
     public static int baseBackoffTicks;
     public static int maxBackoffTicks;
+    public static int fluidBaseBackoffTicks;
+    public static int fluidMaxBackoffTicks;
     public static boolean enabled;
+    public static boolean fluidEnabled;
 
     static {
         BUILDER.push("general");
@@ -27,6 +33,14 @@ public class Config {
                 .defineInRange("baseBackoffTicks", 2, 1, 1200);
         MAX_BACKOFF_TICKS = BUILDER.comment("The maximum backoff delay in ticks for item pipes.")
                 .defineInRange("maxBackoffTicks", 32, 1, 1200);
+        FLUID_ENABLED = BUILDER.comment("Whether adaptive backoff is enabled for fluid pipes.")
+                .define("fluidEnabled", true);
+        FLUID_BASE_BACKOFF_TICKS = BUILDER
+                .comment("The initial backoff delay in ticks when a fluid pipe transfers no fluid.")
+                .defineInRange("fluidBaseBackoffTicks", 2, 1, 1200);
+        FLUID_MAX_BACKOFF_TICKS = BUILDER
+                .comment("The maximum backoff delay in ticks for fluid pipes.")
+                .defineInRange("fluidMaxBackoffTicks", 32, 1, 1200);
         BUILDER.pop();
         SPEC = BUILDER.build();
     }
@@ -39,6 +53,9 @@ public class Config {
     public static void bake() {
         baseBackoffTicks = BASE_BACKOFF_TICKS.get();
         maxBackoffTicks = MAX_BACKOFF_TICKS.get();
+        fluidBaseBackoffTicks = FLUID_BASE_BACKOFF_TICKS.get();
+        fluidMaxBackoffTicks = FLUID_MAX_BACKOFF_TICKS.get();
         enabled = ENABLED.get();
+        fluidEnabled = FLUID_ENABLED.get();
     }
 }
