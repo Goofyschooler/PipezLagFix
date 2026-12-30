@@ -11,9 +11,9 @@ group = mod_group_id
 repositories {
     mavenLocal()
     maven {
-        url "https://cursemaven.com"
+        url "https://api.modrinth.com/maven"
         content {
-            includeGroup "curse.maven"
+            includeGroup "maven.modrinth"
         }
     }
 }
@@ -102,9 +102,15 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 
 dependencies {
-    // Pipez Dependency (Source: https://www.curseforge.com/minecraft/mc-mods/pipez)
-    // File ID: 5757713 (1.21.1-1.2.19)
-    implementation "curse.maven:pipez-443900:5757713"
+    // Pipez Dependency (Version ID: BPGKb8pi, 1.21.1-1.2.31)
+    implementation "maven.modrinth:iRmWy6ga:BPGKb8pi"
+
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
