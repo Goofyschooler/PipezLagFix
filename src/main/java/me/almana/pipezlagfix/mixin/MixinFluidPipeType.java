@@ -1,6 +1,7 @@
 package me.almana.pipezlagfix.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import de.maxhenkel.pipez.blocks.tileentity.PipeLogicTileEntity;
 import de.maxhenkel.pipez.blocks.tileentity.PipeTileEntity;
 import de.maxhenkel.pipez.blocks.tileentity.types.FluidPipeType;
@@ -21,7 +22,29 @@ import java.util.List;
 @Mixin(FluidPipeType.class)
 public class MixinFluidPipeType {
 
-    @Inject(method = {"insertEqually", "insertOrdered"}, at = @At("HEAD"), cancellable = true)
+    @ModifyExpressionValue(
+            method = "tick",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lde/maxhenkel/pipez/blocks/tileentity/PipeLogicTileEntity;shouldWork(Lnet/minecraft/core/Direction;Lde/maxhenkel/pipez/blocks/tileentity/types/PipeType;)Z"
+            )
+    )
+    private boolean pipezlagfix$shouldTransferFluid(boolean shouldWork, PipeLogicTileEntity tileEntity,
+                                                     @Local Direction side) {
+        if (!(tileEntity instanceof IFluidPipeBackoff backoff)) {
+            return shouldWork;
+        }
+        if (!Config.fluidEnabled) {
+            pipezlagfix$resetFluidBackoff(backoff, side);
+            return shouldWork;
+        }
+        if (!shouldWork) {
+            return false;
+        }
+        return tileEntity.getLevel().getGameTime() >= backoff.pipezlagfix$getFluidNextActiveTick(side);
+    }
+
+    @Inject(method = {"insertEqually", "insertOrdered"}, at = @At("HEAD"))
     private void pipezlagfix$startFluidTransfer(PipeLogicTileEntity tileEntity, Direction side,
                                                 List<PipeTileEntity.Connection> connections,
                                                 IFluidHandler fluidHandler, CallbackInfo ci) {
@@ -30,10 +53,6 @@ public class MixinFluidPipeType {
         }
         if (!Config.fluidEnabled) {
             pipezlagfix$resetFluidBackoff(backoff, side);
-            return;
-        }
-        if (tileEntity.getLevel().getGameTime() < backoff.pipezlagfix$getFluidNextActiveTick(side)) {
-            ci.cancel();
             return;
         }
         backoff.pipezlagfix$setTransferredFluid(side, false);
